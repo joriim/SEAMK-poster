@@ -12,3 +12,5 @@ fonts/*.woff2
 # Renderöinnin välitiedostot
 posters/*/_check/
 posters/*/poster.pdf
+posters/*/*.html
+!posters/*/index.html
