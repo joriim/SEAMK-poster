@@ -99,11 +99,49 @@ const DEFAULT_LAYOUT = {
 const DEFAULT_CARD_HEIGHTS = {};
 const DEFAULT_FONT_SCALE = __FONT_SCALE__;
 
-/* Logot: valkoinen SEAMK-tunnus originaalina (Kuvapankki) kansioon logos/ ja polku tähän.
-   Ennen sitä { slot: true } piirtää merkityn paikan. Rahoittajien värilogot valkoiseen korttiin. */
-const DEFAULT_LOGOS = [
-  { slot: true, alt: '[SEAMK-tunnus, valkoinen]', heightMm: 30 },
+/* Headerin logot: oletuksena tyhjä — SEAMK-tunnus ja rahoittajat ovat sarjan alareunassa. */
+const DEFAULT_LOGOS = [];
+
+/* ================================================================
+   SARJAN ALAREUNA (yhteinen kaikille sarjan postereille)
+   Sarjan aiheet: brand/series.js. Tässä vain posterikohtaiset tiedot.
+   ================================================================ */
+const POSTER_INDEX = __INDEX__;   /* tämän posterin kohta sarjassa (1–5) */
+const SEAMK_LOGO = { slot: true, alt: '[SEAMK-tunnus, värillinen]' };
+  /* originaali Kuvapankista: { src: 'logos/seamk-varillinen.png', alt: 'SEAMK' } */
+const FUNDERS = [
+  /* { src: 'logos/eu-osarahoittama.png', alt: 'Euroopan unionin osarahoittama' } tai { slot: true, alt: '[EU-tunnus]' } */
 ];
+const RAHOITUS_TEKSTI = '';      /* esim. 'Hanke on Euroopan unionin osarahoittama.' */
+const YHTEYS = '';               /* esim. 'etunimi.sukunimi@seamk.fi' */
+
+function Logo({ l }) {
+  return l.slot ? <div className="logo-slot">{l.alt}</div> : <img src={l.src} alt={l.alt} />;
+}
+function SeriesFooter() {
+  const S = window.SEAMK_SERIES;
+  if (!S) return null;
+  return (
+    <footer>
+      <div className="series">
+        <div className="series-label">{S.otsikko}<small>{S.posterit.length} posteria · {S.tapahtuma}</small></div>
+        {S.posterit.map((p, i) => (
+          <div key={i} className={'series-item' + (i + 1 === POSTER_INDEX ? ' current' : '')}>
+            <div className="nro">{i + 1}</div>
+            <div className="txt"><div className="aihe">{p.aihe}</div><div className="hanke">{p.hanke}</div></div>
+          </div>
+        ))}
+        {S.url && <div className="series-qr"><img src="../../brand/series-qr.png" alt="QR: kaikki posterit" /><span>Kaikki posterit</span></div>}
+      </div>
+      <div className="footer-base">
+        <div className="seamk-logo"><Logo l={SEAMK_LOGO} /></div>
+        {FUNDERS.length > 0 && <div className="funders">{FUNDERS.map((f, i) => <Logo key={i} l={f} />)}</div>}
+        <div className="rahoitus">{RAHOITUS_TEKSTI}</div>
+        {YHTEYS && <div className="yhteys">{YHTEYS}</div>}
+      </div>
+    </footer>
+  );
+}
 
 """
 
@@ -115,7 +153,7 @@ def sub1(pattern, repl, text, flags=0):
     return new
 
 
-def build(slug, size, title, badge, url):
+def build(slug, size, title, badge, url, index):
     w, h = SIZES[size]
     t = TEMPLATE.read_text(encoding="utf-8")
 
@@ -137,14 +175,18 @@ def build(slug, size, title, badge, url):
     # SEAMK-tyylit pohjan <style>-lohkon jälkeen
     links = ('<link rel="stylesheet" href="../../brand/seamk-colors.css">\n'
              '<link rel="stylesheet" href="../../brand/fonts.css">\n'
-             '<link rel="stylesheet" href="../../brand/seamk-poster.css">\n</head>')
+             '<link rel="stylesheet" href="../../brand/seamk-poster.css">\n'
+             '<script src="../../brand/series.js"></script>\n</head>')
     t = sub1(r"</head>", links, t)
     t = t.replace("<html lang=\"en\">", "<html lang=\"fi\">")
+
+    # Sarjan alareuna posterin jälkeen
+    t = sub1(r"(\n\s*\}\)\}\n\s*</div>\n)(\s*</>)", r"\1      <SeriesFooter />\n\2", t)
 
     # Aloituskortit
     font_scale = round(1.3 * 1.2 * (w * h / (841 * 594)) ** 0.5, 1)  # A0 ≈ 2.2
     t = sub1(r"const CARD_REGISTRY = \{.*?(?=/\* =+\s*\n\s*FRAMEWORK CODE)",
-             STARTER.replace("__FONT_SCALE__", str(font_scale)), t, flags=re.S)
+             STARTER.replace("__FONT_SCALE__", str(font_scale)).replace("__INDEX__", str(index)), t, flags=re.S)
 
     # Posterikohtainen localStorage
     t = sub1(r"const LS_KEY = 'posterConfig';", f"const LS_KEY = 'seamkPoster:{slug}';", t)
@@ -183,10 +225,11 @@ if __name__ == "__main__":
     ap.add_argument("--title", default="POSTERIN OTSIKKO")
     ap.add_argument("--badge", default="Maaperätieteiden päivät 2027")
     ap.add_argument("--url", default=None, help="QR-koodin osoite (valinnainen)")
+    ap.add_argument("--index", type=int, default=1, help="posterin kohta sarjassa (brand/series.js), 1–5")
     ap.add_argument("--force", action="store_true", help="korvaa olemassa olevan index.html")
     a = ap.parse_args()
     if not TEMPLATE.exists():
         sys.exit("Pohjaa ei löydy. Aja ensin: bash tools/setup.sh")
     if (ROOT / "posters" / a.slug / "index.html").exists() and not a.force:
         sys.exit(f"posters/{a.slug}/index.html on jo olemassa (käytä --force)")
-    build(a.slug, a.size, a.title, a.badge, a.url)
+    build(a.slug, a.size, a.title, a.badge, a.url, a.index)

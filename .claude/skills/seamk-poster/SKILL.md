@@ -33,7 +33,8 @@ Rakentaa posterin `posters/<slug>/index.html`, joka on samalla selaineditori (po
 1. **Sisältö abstraktista.** Pura: otsikko, kirjoittajat ja organisaatiot (yläindeksit), ydinviesti (1 virke), tausta/tavoite, aineisto ja menetelmät, tulokset (tai "mittaukset käynnissä" — älä keksi tuloksia), johtopäätökset, kirjallisuus, yhteystiedot.
    - Posteri ≠ abstrakti: lyhennä luetteloiksi, enintään ~300–400 sanaa A0:lla. 2 minuutissa ymmärrettävä.
    - Älä keksi lukuja, tuloksia tai kirjoittajia. Puuttuvat → `TÄYTÄ:` tai `[KUVA: …]`.
-2. **Luo pohja:** `python3 tools/new_poster.py <slug> --title '...' [--size A0P] [--url ...] [--badge ...]`
+2. **Luo pohja:** `python3 tools/new_poster.py <slug> --index <1–5> --title '...' [--size A0P] [--url ...] [--badge ...]`
+   - Posterit kuuluvat sarjaan, jonka yhteinen alareuna luetaan `brand/series.js`:stä. Päivitä aihe ja hanke sinne, älä posteriin. Posterikohtaiset `FUNDERS`, `RAHOITUS_TEKSTI` ja `YHTEYS` täytetään `index.html`:ssä (rahoitusteksti abstraktin rahoituskappaleesta).
    - Otsikko ISOIN KIRJAIMIN; yksi korostettava sana voi olla keltainen: `<span className="m">SANA</span>`.
 3. **Täytä** `CARD_REGISTRY`, `DEFAULT_LAYOUT`, header (kirjoittajat, organisaatiot), `DEFAULT_LOGOS`.
    - Kortin `color`: `null` (lila reuna), `'orange'` (keltainen), `'teal'` (vihreä), `'purple'` (vaalea lila), `'red'` (pinkki). Otsikkoteksti pysyy aina lilana.

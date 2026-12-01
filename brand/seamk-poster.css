@@ -101,3 +101,80 @@ tbody tr:nth-child(even) { background: var(--seamk-lila-15); }
   background: var(--seamk-lila-15); border: .8mm dashed var(--seamk-lila-50);
   color: var(--seamk-lila); font-weight: 700; font-size: calc(10pt * var(--font-scale));
 }
+
+/* =====================================================================
+   SARJAN ALAREUNA — sama kaikissa sarjan posterissa
+   Rivi 1 (lila): sarjan viisi posteria, tämä posteri keltaisella
+   Rivi 2 (valkoinen): SEAMK-tunnus (värillinen), rahoittajat, QR
+   Mitat kiinteinä pt/mm (ei font-scalea), jotta reuna on identtinen kaikissa.
+   ===================================================================== */
+#root { grid-template-rows: auto 1fr auto; }
+.poster { padding-bottom: var(--pad); }
+
+.series {
+  background: var(--seamk-lila);
+  border-top: 3mm solid var(--seamk-keltainen);
+  padding: 10mm var(--pad) 9mm;
+  display: flex; align-items: stretch; gap: 5mm;
+}
+.series-label {
+  width: 150mm; flex-shrink: 0;
+  display: flex; flex-direction: column; justify-content: center;
+  color: var(--seamk-valkoinen); text-transform: uppercase; font-weight: 700;
+  font-size: 30pt; line-height: 1.02;
+}
+.series-label small {
+  display: block; margin-top: 3mm; color: var(--seamk-keltainen);
+  font-size: 15pt; letter-spacing: .03em;
+}
+.series-item {
+  flex: 1 1 0; min-width: 0; position: relative;
+  background: var(--seamk-valkoinen); color: var(--seamk-lila);
+  padding: 6mm 5mm;
+  display: flex; align-items: center; gap: 4mm;
+}
+.series-item .nro { font-size: 84pt; font-weight: 700; line-height: .85; flex-shrink: 0; }
+.series-item .txt { min-width: 0; }
+.series-item .aihe { font-size: 21pt; font-weight: 700; line-height: 1.1; }
+.series-item .hanke { font-size: 14pt; text-transform: uppercase; letter-spacing: .04em; margin-top: 1mm; }
+.series-item.current { background: var(--seamk-keltainen); color: var(--seamk-musta); }  /* 17,7:1 */
+.series-item.current::after {
+  content: 'Tämä posteri'; position: absolute; top: -5mm; right: 4mm;
+  background: var(--seamk-musta); color: var(--seamk-keltainen);
+  font-size: 13pt; font-weight: 700; text-transform: uppercase; padding: 1mm 3mm;
+}
+.series-qr { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1mm; }
+.series-qr img { width: 40mm; height: 40mm; background: var(--seamk-valkoinen); padding: 1mm; }
+.series-qr span { color: var(--seamk-valkoinen); font-size: 12pt; font-weight: 700; text-transform: uppercase; }
+
+.footer-base {
+  background: var(--seamk-valkoinen);
+  padding: 9mm var(--pad);
+  display: flex; align-items: center; gap: 14mm;
+}
+.footer-base .seamk-logo img, .footer-base .funders img { height: 34mm; width: auto; display: block; }
+.footer-base .logo-slot { height: 34mm; min-width: 95mm; border-color: var(--seamk-lila); color: var(--seamk-lila); font-size: 14pt; }
+.footer-base .funders { display: flex; align-items: center; gap: 8mm; }
+.footer-base .rahoitus { flex: 1; font-size: 17pt; line-height: 1.3; color: var(--seamk-musta); }
+.footer-base .yhteys { font-size: 17pt; line-height: 1.3; color: var(--seamk-lila); text-align: right; font-weight: 700; }
+
+/* Alaotsikko headerissa (esim. englanninkielinen otsikko) */
+.header .subtitle { font-size: 24pt; font-weight: 400; color: var(--seamk-valkoinen); margin: -1mm 0 4mm; line-height: 1.15; }
+.header .subtitle i { opacity: .85; }
+
+/* Numeroitu prosessi (esim. "havainnosta ratkaisuun") */
+.steps { list-style: none; padding: 0 !important; display: flex; flex-direction: column; gap: 2.5mm; flex-shrink: 0; counter-reset: step; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: calc(14mm * var(--font-scale) / 2.2) 1fr; gap: 3mm; align-items: start; margin: 0 !important; }
+.steps li::before {
+  content: counter(step); background: var(--seamk-lila); color: var(--seamk-valkoinen);
+  font-weight: 700; font-size: calc(14pt * var(--font-scale)); line-height: 1;
+  display: flex; align-items: center; justify-content: center; aspect-ratio: 1;
+}
+.steps li b { color: var(--seamk-lila); display: block; text-transform: uppercase; letter-spacing: .02em; }
+.steps li:last-child::before { background: var(--seamk-keltainen); color: var(--seamk-musta); }
+
+/* Lainaus/nosto lila-kortissa */
+.card.lila .quote p { font-size: calc(12pt * var(--font-scale)); line-height: 1.25; font-weight: 700; }
+.card.lila .quote .src { color: var(--seamk-keltainen); font-weight: 700; }
+.card .note { font-size: calc(8pt * var(--font-scale)); color: var(--text-light); font-style: italic; margin-top: 1.5mm; flex-shrink: 0; }
+.card ol.refs li { font-size: calc(7.2pt * var(--font-scale)); line-height: 1.25; }

@@ -41,6 +41,19 @@ Oletuskoko on A0 pysty (841 × 1189 mm). Muut: `--size A0L | A1P | A1L | B1P`.
 
 Claude Codessa sama tapahtuu skillillä: `/seamk-poster` + abstrakti.
 
+## Posterisarjan yhteinen alareuna
+
+Kaikissa sarjan postereissa on sama alareuna:
+
+1. **Lila sarjarivi:** sarjan viisi posteria numeroituina. Tämä posteri on keltaisella ja merkitty "Tämä posteri" -lipulla, joten katsoja näkee, että muut neljä ovat lähellä.
+2. **Valkoinen logorivi:** SEAMK-tunnus (värillinen originaali), rahoittajien logot (esim. EU-tunnus), rahoitusteksti ja yhteystiedot.
+
+Sarjan aiheet ja yhteinen QR-osoite ovat tiedostossa `brand/series.js`, joten muutos päivittyy kaikkiin postereihin. Posterikohtaiset tiedot (`POSTER_INDEX`, `SEAMK_LOGO`, `FUNDERS`, `RAHOITUS_TEKSTI`, `YHTEYS`) ovat posterin `index.html`:ssä. Kun `series.js`:n `url` asetetaan, aja `node tools/qr.mjs <url> brand/series-qr.png`.
+
+```bash
+python3 tools/new_poster.py datakasvukunto --index 2 --title '...'
+```
+
 ## Editori selaimessa
 
 - **Preview**: näyttää posterin tulostusasussa
