@@ -45,14 +45,19 @@ Claude Codessa sama tapahtuu skillillä: `/seamk-poster` + abstrakti.
 
 Kaikissa sarjan postereissa on sama alareuna:
 
-1. **Lila sarjarivi:** sarjan viisi posteria numeroituina. Tämä posteri on keltaisella ja merkitty "Tämä posteri" -lipulla, joten katsoja näkee, että muut neljä ovat lähellä.
-2. **Valkoinen logorivi:** SEAMK-tunnus (värillinen originaali), rahoittajien logot (esim. EU-tunnus), rahoitusteksti ja yhteystiedot.
+1. **Lila tunnusrivi:** SEAMK —— ETELÄ-POHJANMAA —— MAAPERÄTIETEIDEN PÄIVÄT 2027
+2. **Valkoinen logorivi:** SEAMK-tunnus (värillinen originaali), rahoittajien ja kumppanien logot, rahoitusteksti ja yhteystiedot
 
-Sarjan aiheet ja yhteinen QR-osoite ovat tiedostossa `brand/series.js`, joten muutos päivittyy kaikkiin postereihin. Posterikohtaiset tiedot (`POSTER_INDEX`, `SEAMK_LOGO`, `FUNDERS`, `RAHOITUS_TEKSTI`, `YHTEYS`) ovat posterin `index.html`:ssä. Kun `series.js`:n `url` asetetaan, aja `node tools/qr.mjs <url> brand/series-qr.png`.
+Tunnussanat ja alareunan komponentti ovat tiedostossa `brand/series.js`, joten muutos päivittyy kaikkiin postereihin. Posterikohtaiset tiedot (`SEAMK_LOGO`, `FUNDERS`, `RAHOITUS_TEKSTI`, `YHTEYS`) kirjoitetaan posterin `content.jsx`:ään.
 
-```bash
-python3 tools/new_poster.py datakasvukunto --index 2 --title '...'
-```
+## Posterin sisältö erillään pohjasta
+
+Jokaisen posterin kansiossa on:
+
+- `content.jsx` – kortit, asettelu ja alareunan tiedot
+- `header.json` – otsikko, alaotsikko, kirjoittajat ja organisaatiot
+
+`index.html` generoidaan niistä komennolla `python3 tools/new_poster.py <slug> --index N`. Kun pohjaa tai brändiä muutetaan, kaikki posterit päivittyvät ajamalla generaattorin uudelleen. Itsenäinen jaettava tiedosto syntyy komennolla `python3 tools/bundle.py <slug>`.
 
 ## Editori selaimessa
 

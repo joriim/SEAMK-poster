@@ -111,41 +111,18 @@ tbody tr:nth-child(even) { background: var(--seamk-lila-15); }
 #root { grid-template-rows: auto 1fr auto; }
 .poster { padding-bottom: var(--pad); }
 
-.series {
+/* Tunnusrivi: SEAMK | ETELÄ-POHJANMAA | MAAPERÄTIETEIDEN PÄIVÄT 2027 */
+.identity {
   background: var(--seamk-lila);
   border-top: 3mm solid var(--seamk-keltainen);
-  padding: 10mm var(--pad) 9mm;
-  display: flex; align-items: stretch; gap: 5mm;
-}
-.series-label {
-  width: 150mm; flex-shrink: 0;
-  display: flex; flex-direction: column; justify-content: center;
+  padding: 11mm var(--pad) 10mm;
+  display: flex; align-items: center; justify-content: space-between; gap: 9mm;
   color: var(--seamk-valkoinen); text-transform: uppercase; font-weight: 700;
-  font-size: 30pt; line-height: 1.02;
+  font-size: 50pt; line-height: 1; letter-spacing: .01em; white-space: nowrap;
 }
-.series-label small {
-  display: block; margin-top: 3mm; color: var(--seamk-keltainen);
-  font-size: 15pt; letter-spacing: .03em;
-}
-.series-item {
-  flex: 1 1 0; min-width: 0; position: relative;
-  background: var(--seamk-valkoinen); color: var(--seamk-lila);
-  padding: 6mm 5mm;
-  display: flex; align-items: center; gap: 4mm;
-}
-.series-item .nro { font-size: 84pt; font-weight: 700; line-height: .85; flex-shrink: 0; }
-.series-item .txt { min-width: 0; }
-.series-item .aihe { font-size: 21pt; font-weight: 700; line-height: 1.1; }
-.series-item .hanke { font-size: 14pt; text-transform: uppercase; letter-spacing: .04em; margin-top: 1mm; }
-.series-item.current { background: var(--seamk-keltainen); color: var(--seamk-musta); }  /* 17,7:1 */
-.series-item.current::after {
-  content: 'Tämä posteri'; position: absolute; top: -5mm; right: 4mm;
-  background: var(--seamk-musta); color: var(--seamk-keltainen);
-  font-size: 13pt; font-weight: 700; text-transform: uppercase; padding: 1mm 3mm;
-}
-.series-qr { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1mm; }
-.series-qr img { width: 40mm; height: 40mm; background: var(--seamk-valkoinen); padding: 1mm; }
-.series-qr span { color: var(--seamk-valkoinen); font-size: 12pt; font-weight: 700; text-transform: uppercase; }
+.identity .id-word.korostus { color: var(--seamk-keltainen); font-size: 64pt; }   /* keltainen lilalla 9,0:1 */
+.identity .id-lisa { color: var(--seamk-keltainen); }
+.identity .id-sep { flex: 1 1 0; height: 2.2mm; background: var(--seamk-keltainen); min-width: 12mm; }
 
 .footer-base {
   background: var(--seamk-valkoinen);

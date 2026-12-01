@@ -14,3 +14,7 @@ posters/*/_check/
 posters/*/poster.pdf
 posters/*/*.html
 !posters/*/index.html
+# Posterien sisältö pidetään toistaiseksi poissa julkisesta reposta
+posters/vesivarma/
+posters/peltomappi/
+posters/tukeva/

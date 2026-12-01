@@ -14,6 +14,7 @@ Tuottaa posters/<slug>/index.html. Pohja luetaan submodulesta upstream/posterski
   - suomenkieliset aloituskortit (Tausta, Aineisto ja menetelmät, Tulokset, Johtopäätökset, Kirjallisuus)
 """
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -106,7 +107,7 @@ const DEFAULT_LOGOS = [];
    SARJAN ALAREUNA (yhteinen kaikille sarjan postereille)
    Sarjan aiheet: brand/series.js. Tässä vain posterikohtaiset tiedot.
    ================================================================ */
-const POSTER_INDEX = __INDEX__;   /* tämän posterin kohta sarjassa (1–5) */
+const POSTER_INDEX = __INDEX__;   /* tämän posterin kohta sarjassa (1–5), brand/series.js */
 const SEAMK_LOGO = { slot: true, alt: '[SEAMK-tunnus, värillinen]' };
   /* originaali Kuvapankista: { src: 'logos/seamk-varillinen.png', alt: 'SEAMK' } */
 const FUNDERS = [
@@ -114,34 +115,6 @@ const FUNDERS = [
 ];
 const RAHOITUS_TEKSTI = '';      /* esim. 'Hanke on Euroopan unionin osarahoittama.' */
 const YHTEYS = '';               /* esim. 'etunimi.sukunimi@seamk.fi' */
-
-function Logo({ l }) {
-  return l.slot ? <div className="logo-slot">{l.alt}</div> : <img src={l.src} alt={l.alt} />;
-}
-function SeriesFooter() {
-  const S = window.SEAMK_SERIES;
-  if (!S) return null;
-  return (
-    <footer>
-      <div className="series">
-        <div className="series-label">{S.otsikko}<small>{S.posterit.length} posteria · {S.tapahtuma}</small></div>
-        {S.posterit.map((p, i) => (
-          <div key={i} className={'series-item' + (i + 1 === POSTER_INDEX ? ' current' : '')}>
-            <div className="nro">{i + 1}</div>
-            <div className="txt"><div className="aihe">{p.aihe}</div><div className="hanke">{p.hanke}</div></div>
-          </div>
-        ))}
-        {S.url && <div className="series-qr"><img src="../../brand/series-qr.png" alt="QR: kaikki posterit" /><span>Kaikki posterit</span></div>}
-      </div>
-      <div className="footer-base">
-        <div className="seamk-logo"><Logo l={SEAMK_LOGO} /></div>
-        {FUNDERS.length > 0 && <div className="funders">{FUNDERS.map((f, i) => <Logo key={i} l={f} />)}</div>}
-        <div className="rahoitus">{RAHOITUS_TEKSTI}</div>
-        {YHTEYS && <div className="yhteys">{YHTEYS}</div>}
-      </div>
-    </footer>
-  );
-}
 
 """
 
@@ -181,12 +154,20 @@ def build(slug, size, title, badge, url, index):
     t = t.replace("<html lang=\"en\">", "<html lang=\"fi\">")
 
     # Sarjan alareuna posterin jälkeen
-    t = sub1(r"(\n\s*\}\)\}\n\s*</div>\n)(\s*</>)", r"\1      <SeriesFooter />\n\2", t)
+    t = sub1(r"(\n\s*\}\)\}\n\s*</div>\n)(\s*</>)", r"\1      <SeriesFooter logo={SEAMK_LOGO} funders={FUNDERS} rahoitus={RAHOITUS_TEKSTI} yhteys={YHTEYS} />\n\2", t)
+
+    out = ROOT / "posters" / slug
+    content = out / "content.jsx"     # posterin sisältö (kortit, asettelu, alareunan tiedot)
+    header = out / "header.json"      # otsikko, alaotsikko, kirjoittajat, organisaatiot
+    hdr = json.loads(header.read_text(encoding="utf-8")) if header.exists() else {}
+    title = hdr.get("title", title)
+    badge = hdr.get("badge", badge)
 
     # Aloituskortit
     font_scale = round(1.3 * 1.2 * (w * h / (841 * 594)) ** 0.5, 1)  # A0 ≈ 2.2
     t = sub1(r"const CARD_REGISTRY = \{.*?(?=/\* =+\s*\n\s*FRAMEWORK CODE)",
-             STARTER.replace("__FONT_SCALE__", str(font_scale)).replace("__INDEX__", str(index)), t, flags=re.S)
+             (content.read_text(encoding="utf-8") + "\n\n" if content.exists() else STARTER)
+             .replace("__FONT_SCALE__", str(font_scale)).replace("__INDEX__", str(index)), t, flags=re.S)
 
     # Posterikohtainen localStorage
     t = sub1(r"const LS_KEY = 'posterConfig';", f"const LS_KEY = 'seamkPoster:{slug}';", t)
@@ -200,17 +181,19 @@ def build(slug, size, title, badge, url, index):
     # Header
     t = sub1(r'<h1><span className="m">METHOD_NAME:</span> PAPER_TITLE</h1>',
              f'<h1>{title}</h1>', t)
-    t = sub1(r"FILL_IN_AUTHORS", "Etunimi Sukunimi<sup>1</sup>, Etunimi Sukunimi<sup>2</sup>", t)
-    t = sub1(r"FILL_IN_AFFILIATIONS",
-             "<sup>1</sup>Seinäjoen ammattikorkeakoulu SEAMK &nbsp; <sup>2</sup>Organisaatio", t)
-    t = sub1(r'<div className="badge">CONF 2026</div>', f'<div className="badge">{badge}</div>', t)
+    authors = '<div className="authors">' + hdr.get("authors", "Etunimi Sukunimi<sup>1</sup>, Etunimi Sukunimi<sup>2</sup>") + '</div>'
+    if hdr.get("subtitle"):
+        authors = '<div className="subtitle">' + hdr["subtitle"] + '</div>\n          ' + authors
+    t = sub1(r'<div className="authors">FILL_IN_AUTHORS</div>', lambda m: authors, t)
+    t = sub1(r"FILL_IN_AFFILIATIONS", lambda m: hdr.get("affiliations",
+             "<sup>1</sup>Seinäjoen ammattikorkeakoulu SEAMK &nbsp; <sup>2</sup>Organisaatio"), t)
+    t = sub1(r'\s*<div className="badge">CONF 2026</div>', f'\n            <div className="badge">{badge}</div>' if badge else '', t)
     t = sub1(r'\s*<div className="qr"><img src="qr-posterskill.png"[^\n]*', "", t)
     if url:
         t = sub1(r'<div className="ql">Project page</div>', '<div className="ql">Lisätietoa</div>', t)
     else:
         t = sub1(r'\s*<div className="qr"><img src="qr.png"[^\n]*', "", t)
 
-    out = ROOT / "posters" / slug
     (out / "logos").mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(t, encoding="utf-8")
     if url:
@@ -223,13 +206,14 @@ if __name__ == "__main__":
     ap.add_argument("slug")
     ap.add_argument("--size", default="A0P", choices=SIZES)
     ap.add_argument("--title", default="POSTERIN OTSIKKO")
-    ap.add_argument("--badge", default="Maaperätieteiden päivät 2027")
+    ap.add_argument("--badge", default="", help="headerin merkki (oletus: ei; tapahtuma on alareunassa)")
     ap.add_argument("--url", default=None, help="QR-koodin osoite (valinnainen)")
     ap.add_argument("--index", type=int, default=1, help="posterin kohta sarjassa (brand/series.js), 1–5")
     ap.add_argument("--force", action="store_true", help="korvaa olemassa olevan index.html")
     a = ap.parse_args()
     if not TEMPLATE.exists():
         sys.exit("Pohjaa ei löydy. Aja ensin: bash tools/setup.sh")
-    if (ROOT / "posters" / a.slug / "index.html").exists() and not a.force:
+    if (ROOT / "posters" / a.slug / "index.html").exists() and not a.force \
+            and not (ROOT / "posters" / a.slug / "content.jsx").exists():
         sys.exit(f"posters/{a.slug}/index.html on jo olemassa (käytä --force)")
     build(a.slug, a.size, a.title, a.badge, a.url, a.index)

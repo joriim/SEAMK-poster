@@ -223,7 +223,7 @@ const DEFAULT_LOGOS = [];
    SARJAN ALAREUNA (yhteinen kaikille sarjan postereille)
    Sarjan aiheet: brand/series.js. Tässä vain posterikohtaiset tiedot.
    ================================================================ */
-const POSTER_INDEX = 1;   /* tämän posterin kohta sarjassa (1–5) */
+const POSTER_INDEX = 1;   /* tämän posterin kohta sarjassa (1–5), brand/series.js */
 const SEAMK_LOGO = { slot: true, alt: '[SEAMK-tunnus, värillinen]' };
   /* originaali Kuvapankista: { src: 'logos/seamk-varillinen.png', alt: 'SEAMK' } */
 const FUNDERS = [
@@ -231,34 +231,6 @@ const FUNDERS = [
 ];
 const RAHOITUS_TEKSTI = '';      /* esim. 'Hanke on Euroopan unionin osarahoittama.' */
 const YHTEYS = '';               /* esim. 'etunimi.sukunimi@seamk.fi' */
-
-function Logo({ l }) {
-  return l.slot ? <div className="logo-slot">{l.alt}</div> : <img src={l.src} alt={l.alt} />;
-}
-function SeriesFooter() {
-  const S = window.SEAMK_SERIES;
-  if (!S) return null;
-  return (
-    <footer>
-      <div className="series">
-        <div className="series-label">{S.otsikko}<small>{S.posterit.length} posteria · {S.tapahtuma}</small></div>
-        {S.posterit.map((p, i) => (
-          <div key={i} className={'series-item' + (i + 1 === POSTER_INDEX ? ' current' : '')}>
-            <div className="nro">{i + 1}</div>
-            <div className="txt"><div className="aihe">{p.aihe}</div><div className="hanke">{p.hanke}</div></div>
-          </div>
-        ))}
-        {S.url && <div className="series-qr"><img src="../../brand/series-qr.png" alt="QR: kaikki posterit" /><span>Kaikki posterit</span></div>}
-      </div>
-      <div className="footer-base">
-        <div className="seamk-logo"><Logo l={SEAMK_LOGO} /></div>
-        {FUNDERS.length > 0 && <div className="funders">{FUNDERS.map((f, i) => <Logo key={i} l={f} />)}</div>}
-        <div className="rahoitus">{RAHOITUS_TEKSTI}</div>
-        {YHTEYS && <div className="yhteys">{YHTEYS}</div>}
-      </div>
-    </footer>
-  );
-}
 
 /* ================================================================
    FRAMEWORK CODE — generally don't need to modify below this line
@@ -420,8 +392,6 @@ function PosterApp() {
           </div>
         )}
         <div className="header-right">
-          <div className="badge">Maaperätieteiden päivät 2027</div>
-          <div className="qr"><img src="qr.png" alt="QR" /><div className="ql">Lisätietoa</div></div>
         </div>
       </div>
 
@@ -433,7 +403,7 @@ function PosterApp() {
           return elements;
         })}
       </div>
-      <SeriesFooter />
+      <SeriesFooter logo={SEAMK_LOGO} funders={FUNDERS} rahoitus={RAHOITUS_TEKSTI} yhteys={YHTEYS} />
     </>
   );
 }
