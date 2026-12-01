@@ -1,0 +1,14 @@
+node_modules/
+vendor/
+.DS_Store
+__pycache__/
+
+# Lisensoidut fontit (Adobe Fonts) — ei julkiseen repoon
+fonts/*.otf
+fonts/*.ttf
+fonts/*.woff
+fonts/*.woff2
+
+# Renderöinnin välitiedostot
+posters/*/_check/
+posters/*/poster.pdf

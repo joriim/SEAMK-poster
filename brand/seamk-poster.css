@@ -1,0 +1,103 @@
+/* SEAMK-teema posterskill-pohjan päälle.
+   Ladataan pohjan oman <style>-lohkon JÄLKEEN, joten nämä säännöt voittavat.
+   Värit vain brand/seamk-colors.css:stä (SEAMK brändikäsikirja 2025/03).
+
+   Säännöt lyhyesti:
+   - Pääpinnat: lila + keltainen. Lisävärit (vihreä, pinkki, vaaleansininen) vain tukielementeissä.
+   - Tekstiä vain hyväksytyillä yhdistelmillä: valkoinen lilalla, lila/musta valkoisella,
+     musta/lila keltaisella, musta lisäväreillä. EI valkoista keltaisella.
+   - Logoja ei värjätä CSS:llä: headeriin (lila) valkoinen SEAMK-tunnus originaalina. */
+
+:root {
+  /* Pohjan muuttujat SEAMK-väreiksi */
+  --blue: var(--seamk-lila);         --blue-light: var(--seamk-lila-15);
+  --orange: var(--seamk-keltainen);  --orange-light: var(--seamk-keltainen-25);
+  --teal: var(--seamk-vihrea);
+  --purple: var(--seamk-lila-75);
+  --red: var(--seamk-pinkki);
+  --text: var(--seamk-musta);        --text-light: #3a3a3a;
+  --bg: var(--seamk-lila-15);        --card-bg: var(--seamk-valkoinen);
+  --stripe: 7mm;                     /* keltainen raita headerin yläreunassa */
+}
+
+html, .toolbar button { font-family: "Acumin Pro", Arial, Helvetica, sans-serif; }
+
+/* === HEADER: lila pinta, keltainen raita === */
+.header {
+  background: var(--seamk-lila);
+  border-top: var(--stripe) solid var(--seamk-keltainen);
+  padding: 10mm var(--pad) 9mm;
+}
+.header h1 {
+  font-weight: 700; text-transform: uppercase; letter-spacing: .01em;
+  font-size: 60pt; line-height: 1.02; color: var(--seamk-valkoinen);
+}
+.header h1 .m { color: var(--seamk-keltainen); }               /* keltainen lilalla: kontrasti 9,0:1 */
+.header .authors { font-size: 22pt; font-weight: 700; color: var(--seamk-valkoinen); }
+.header .authors sup, .header .aff sup { color: var(--seamk-keltainen); }
+.header .aff { font-size: 16pt; color: var(--seamk-valkoinen); opacity: .9; }
+.header-logos img { filter: none; opacity: 1; height: 30mm; } /* käytä valkoista originaalitunnusta */
+.badge { color: var(--seamk-musta); background: var(--seamk-keltainen); border: none; border-radius: 0; font-weight: 700; text-transform: uppercase; }
+.header-right .ql { color: var(--seamk-valkoinen); font-weight: 700; }
+
+/* Merkitty logopaikka, kun originaalitiedostoa ei vielä ole */
+.logo-slot {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  min-width: 60mm; height: 30mm; padding: 0 4mm;
+  border: 1mm dashed var(--seamk-valkoinen); color: var(--seamk-valkoinen);
+  font-size: 12pt; font-weight: 700;
+}
+.card .logo-slot { border-color: var(--seamk-lila); color: var(--seamk-lila); }
+
+/* === KORTIT === */
+.card { border-radius: 0; box-shadow: none; border-top-width: 2.2mm; padding: 5mm 6mm; }
+.card h2 {
+  color: var(--seamk-lila); font-weight: 700; text-transform: uppercase; letter-spacing: .02em;
+  font-size: calc(13pt * var(--font-scale));
+}
+/* Kaikissa korttiväreissä otsikko pysyy lilana (keltainen/lisävärit eivät kelpaa tekstiksi valkoisella) */
+.card.orange h2, .card.teal h2, .card.purple h2, .card.red h2 { color: var(--seamk-lila); }
+.card p, .card li { line-height: 1.35; }
+.card li::marker { color: var(--seamk-lila); }
+
+/* Korostuslaatikko: lila teksti vaalealla lilalla (8,1:1) */
+.hl { background: var(--seamk-lila-15); border-left: 2mm solid var(--seamk-lila); border-radius: 0; }
+.hl p { color: var(--seamk-lila); font-weight: 700; }
+
+/* Kortti "keltainen nosto": musta teksti keltaisella (17,7:1) */
+.card.nosto { background: var(--seamk-keltainen); border-top-color: var(--seamk-lila); }
+.card.nosto h2, .card.nosto p, .card.nosto li { color: var(--seamk-musta); }
+
+/* Kortti "lila pinta": valkoinen teksti lilalla (10,7:1) */
+.card.lila { background: var(--seamk-lila); border-top-color: var(--seamk-keltainen); }
+.card.lila h2 { color: var(--seamk-keltainen); }
+.card.lila p, .card.lila li { color: var(--seamk-valkoinen); }
+
+/* Kuvat ja kuvatekstit */
+.fig-wrap img { border-radius: 0; }
+.fig .cap b { color: var(--seamk-lila); }
+
+/* Taulukot */
+thead th { background: var(--seamk-lila); color: var(--seamk-valkoinen); }
+tbody tr:nth-child(even) { background: var(--seamk-lila-15); }
+.best { color: var(--seamk-lila); background: var(--seamk-keltainen-25); }
+
+/* Kaavat ja linkit */
+.eq { background: var(--seamk-keltainen-25); border-color: var(--seamk-keltainen); border-radius: 0; }
+.links { background: var(--seamk-lila-15); border-radius: 0; }
+.links .ll b { color: var(--seamk-lila); }
+
+/* Muokkaus-UI (ei tulostu) */
+.card.swap-selected { outline-color: var(--seamk-lila-75); }
+.card.swap-selected .swap-handle { background: var(--seamk-lila-75); }
+.drop-zone-inner { border-color: var(--seamk-lila-75); background: rgba(84,37,131,.12); }
+.divider::after { background: rgba(84,37,131,.12); }
+.divider:hover::after, .divider.active::after { background: rgba(84,37,131,.45); }
+
+/* Merkitty kuvapaikka luonnoksiin */
+.img-slot {
+  width: 100%; height: 100%; min-height: 40mm;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  background: var(--seamk-lila-15); border: .8mm dashed var(--seamk-lila-50);
+  color: var(--seamk-lila); font-weight: 700; font-size: calc(10pt * var(--font-scale));
+}

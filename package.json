@@ -1,0 +1,16 @@
+{
+  "name": "seamk-poster",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SEAMK-brändin mukaiset tieteelliset posterit posterskill-editorilla",
+  "scripts": {
+    "setup": "bash tools/setup.sh"
+  },
+  "dependencies": {
+    "@babel/standalone": "^8.1.4",
+    "katex": "0.16.9",
+    "qrcode": "^1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}
